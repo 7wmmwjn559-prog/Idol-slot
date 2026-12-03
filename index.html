@@ -3,1065 +3,1001 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>アイドル人生スロット｜Prototype</title>
+<title>アイドル人生スロット v2</title>
 <style>
   :root {
-    --bg: #0f1016;
-    --panel: #191b26;
-    --panel-2: #222536;
-    --text: #f3f4f8;
-    --muted: #9aa0b8;
-    --accent: #ff4d94;
-    --accent-2: #7c5cff;
-    --border: #2e3248;
-    --c-gray: #7b8096;
-    --c-blue: #38bdf8;
-    --c-green: #34d399;
-    --c-red: #fb7185;
-    --c-gold: #fbbf24;
-    --c-rainbow: linear-gradient(90deg, #ff4d94, #fbbf24, #34d399, #38bdf8, #a855f7);
+    --bg: #111218;
+    --card: #1b1d28;
+    --card-2: #242736;
+    --line: #2f3347;
+    --text: #f5f6fa;
+    --sub: #9ea4bd;
+    --pink: #ff4b91;
+    --blue: #38bdf8;
+    --green: #34d399;
+    --red: #fb7185;
+    --gold: #fbbf24;
+    --purple: #a855f7;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    line-height: 1.45;
   }
-  .container {
-    max-width: 680px;
+  .wrap {
+    max-width: 540px;
     margin: 0 auto;
-    padding: 16px;
+    padding: 12px 14px 40px;
   }
-  header {
+  .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
+    padding: 8px 4px 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px;
   }
-  header h1 {
-    font-size: 1.15rem;
-    margin: 0;
-    background: linear-gradient(90deg, #ff6cab, #7366ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .brand { font-weight: 900; font-size: 1.05rem; letter-spacing: 0.02em; }
+  .brand span { color: var(--pink); }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
   }
-  .badge {
+  .box-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--sub);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .btn {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: transform 0.06s ease, border-color 0.15s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--pink); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-sm { padding: 5px 9px; font-size: 0.75rem; border-radius: 8px; }
+  .btn-spin {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #ff4b91, #ff7a59, #fbbf24);
+    box-shadow: 0 6px 20px rgba(255, 75, 145, 0.28);
+    cursor: pointer;
+  }
+  .btn-spin:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+  /* Life Map (1マス = 1年) */
+  .life-map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .year-cell {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--sub);
+  }
+  .year-cell.t-blue { border-color: var(--blue); color: var(--blue); background: rgba(56,189,248,0.12); }
+  .year-cell.t-green { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.12); }
+  .year-cell.t-red { border-color: var(--red); color: var(--red); background: rgba(251,113,133,0.15); }
+  .year-cell.t-gold { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.2); }
+  .year-cell.t-rainbow {
+    border-color: #fff;
+    color: #fff;
+    background: linear-gradient(135deg, #ff4b91, #a855f7, #38bdf8);
+  }
+
+  /* Rank Grid (G ~ S) */
+  .rank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .rank-item {
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rank-name { font-size: 0.78rem; font-weight: 700; color: var(--sub); }
+  .rank-sub { font-size: 0.68rem; color: var(--sub); }
+  .rank-badge {
+    font-size: 1.05rem;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 7px;
+    min-width: 34px;
+    text-align: center;
+  }
+  .rk-G, .rk-F { background: #2c3042; color: #9ea4bd; }
+  .rk-E, .rk-D { background: rgba(56,189,248,0.18); color: var(--blue); }
+  .rk-C, .rk-B { background: rgba(52,211,153,0.2); color: var(--green); }
+  .rk-A { background: rgba(251,113,133,0.22); color: var(--red); }
+  .rk-S {
+    background: linear-gradient(135deg, #fbbf24, #ff4b91);
+    color: #111;
+    box-shadow: 0 0 12px rgba(251,191,36,0.5);
+  }
+
+  /* Slot Stage */
+  .slot-box {
+    border-radius: 14px;
+    padding: 14px;
+    background: #141620;
+    border: 2px solid var(--line);
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+  }
+  .slot-box.tier-blue { border-color: var(--blue); box-shadow: 0 0 16px rgba(56,189,248,0.2); }
+  .slot-box.tier-green { border-color: var(--green); box-shadow: 0 0 16px rgba(52,211,153,0.2); }
+  .slot-box.tier-red { border-color: var(--red); box-shadow: 0 0 22px rgba(251,113,133,0.35); }
+  .slot-box.tier-gold { border-color: var(--gold); box-shadow: 0 0 26px rgba(251,191,36,0.45); }
+  .slot-box.tier-rainbow {
+    border-color: #ff4b91;
+    box-shadow: 0 0 34px rgba(255,75,145,0.6), 0 0 55px rgba(168,85,247,0.4);
+  }
+  .reel-main {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 900;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .log-row {
+    font-size: 0.8rem;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--card);
+    margin-top: 6px;
+    border-left: 3px solid var(--line);
+  }
+
+  /* Action Grid */
+  .act-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .act-btn {
+    text-align: left;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .act-btn.active {
+    border-color: var(--pink);
+    background: rgba(255,75,145,0.15);
+  }
+  .act-btn strong { display: block; font-size: 0.84rem; }
+  .act-btn small { font-size: 0.7rem; color: var(--sub); display: block; margin-top: 2px; }
+
+  /* Modal & Result */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6,7,12,0.82);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 90;
+  }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .aud-card {
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 9px;
+  }
+  .hidden { display: none !important; }
+  .pill {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-  }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 11px 16px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    font-weight: 700;
-    font-size: 0.92rem;
-    cursor: pointer;
-    transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
-  }
-  .btn:hover:not(:disabled) { border-color: var(--accent); }
-  .btn:active:not(:disabled) { transform: scale(0.98); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    border: none;
-    color: #fff;
-    width: 100%;
-    font-size: 1rem;
-    padding: 14px;
-  }
-  .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  input[type="text"], select {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    font-size: 0.95rem;
-  }
-  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-
-  /* Stats */
-  .stat-row {
-    display: grid;
-    grid-template-columns: 78px 1fr 34px;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-    font-size: 0.82rem;
-  }
-  .stat-bar-wrap {
-    height: 8px;
-    background: #10121a;
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .stat-bar {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.35s ease;
-  }
-
-  /* Slot Box */
-  .slot-stage {
-    border-radius: 14px;
-    padding: 16px;
-    background: #12141e;
-    border: 2px solid var(--border);
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.25s ease;
-  }
-  .slot-stage.tier-blue { border-color: var(--c-blue); box-shadow: 0 0 18px rgba(56,189,248,0.25); }
-  .slot-stage.tier-green { border-color: var(--c-green); box-shadow: 0 0 18px rgba(52,211,153,0.25); }
-  .slot-stage.tier-red { border-color: var(--c-red); box-shadow: 0 0 22px rgba(251,113,133,0.35); }
-  .slot-stage.tier-gold { border-color: var(--c-gold); box-shadow: 0 0 28px rgba(251,191,36,0.45); }
-  .slot-stage.tier-rainbow {
-    border-color: #ff6cab;
-    box-shadow: 0 0 34px rgba(255,77,148,0.55), 0 0 60px rgba(124,92,255,0.4);
-  }
-  .slot-reel {
-    font-size: 1.2rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    min-height: 54px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    background: var(--panel);
-    border-radius: 10px;
-    margin: 10px 0;
+    background: var(--card-2);
+    border: 1px solid var(--line);
   }
-  .season-list {
-    text-align: left;
-    margin-top: 12px;
-    display: grid;
-    gap: 6px;
-  }
-  .season-item {
-    background: var(--panel);
-    border-left: 3px solid var(--border);
-    padding: 8px 10px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-  }
-  .season-tag {
-    font-weight: 800;
-    margin-right: 6px;
-    font-size: 0.78rem;
-  }
-
-  /* Focus Selector */
-  .focus-btn {
-    text-align: left;
-    padding: 10px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    cursor: pointer;
-  }
-  .focus-btn.active {
-    border-color: var(--accent);
-    background: rgba(255,77,148,0.14);
-  }
-  .focus-btn .f-title { font-weight: 700; font-size: 0.88rem; display: block; }
-  .focus-btn .f-sub { font-size: 0.74rem; color: var(--muted); }
-
-  /* Modal */
-  .modal-backdrop {
+  .freeze-screen {
     position: fixed;
     inset: 0;
-    background: rgba(5,6,10,0.82);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 100;
-  }
-  .modal {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    max-width: 560px;
-    width: 100%;
-    max-height: 88vh;
-    overflow-y: auto;
-    padding: 18px;
-  }
-  .agency-card {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-    background: var(--panel-2);
-  }
-  .agency-card.locked { opacity: 0.55; }
-
-  /* Result Card */
-  .result-frame {
-    border-radius: 16px;
-    padding: 20px;
-    background: linear-gradient(160deg, #1d2030, #12131c);
-    border: 3px solid var(--c-gray);
-  }
-  .result-frame.rank-blue { border-color: var(--c-blue); }
-  .result-frame.rank-gold { border-color: var(--c-gold); box-shadow: 0 0 25px rgba(251,191,36,0.3); }
-  .result-frame.rank-rainbow {
-    border-color: #ff4d94;
-    box-shadow: 0 0 32px rgba(255,77,148,0.45);
-  }
-  .result-frame.rank-black {
-    border-color: #f43f5e;
-    background: linear-gradient(160deg, #09090d, #1f1226);
-    box-shadow: 0 0 40px rgba(244,63,94,0.6), inset 0 0 24px rgba(168,85,247,0.35);
-  }
-  .hidden { display: none !important; }
-  .pill-rush {
-    background: linear-gradient(90deg, #ff4d94, #fbbf24);
-    color: #111;
-    font-weight: 900;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-  }
-  .freeze-overlay {
-    position: fixed;
-    inset: 0;
-    background: #000;
+    background: #050508;
     color: #fff;
+    z-index: 200;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 200;
     font-size: 1.4rem;
     font-weight: 900;
-    letter-spacing: 0.1em;
-    animation: pulse 0.8s infinite alternate;
   }
-  @keyframes pulse { from { opacity: 0.65; } to { opacity: 1; } }
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">アイドル<span>人生スロット</span> <small style="color:var(--sub);font-weight:600;">v2</small></div>
+    <button class="btn btn-sm" id="demoToggle">?demo 確認</button>
+  </div>
 
-<div class="container">
-  <header>
-    <div>
-      <h1>アイドル人生スロット <span style="font-size:0.72rem;color:var(--muted);">PROTOTYPE</span></h1>
-      <div style="font-size:0.75rem;color:var(--muted);">実力・現場・SNSバズ・移籍転生で武道館＆ドームを目指せ</div>
-    </div>
-    <button class="btn btn-sm" id="toggleDemoBtn">🛠 確認メニュー</button>
-  </header>
-
-  <!-- DEMO MENU -->
-  <div class="card hidden" id="demoPanel" style="border-color:#fbbf24;">
-    <div style="font-weight:800;font-size:0.88rem;color:#fbbf24;margin-bottom:8px;">🛠 動作確認メニュー（?demo相当）</div>
+  <!-- DEMO BAR -->
+  <div class="box hidden" id="demoBox" style="border-color:var(--gold);">
+    <div class="box-title" style="color:var(--gold);">確認用メニュー</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;">
-      <button class="btn btn-sm" onclick="forceNextTier('gold')">次スピン：金確定</button>
-      <button class="btn btn-sm" onclick="forceNextTier('rainbow')">次スピン：虹確定</button>
-      <button class="btn btn-sm" onclick="forceNextRush()">次スピン：バズRUSH突入</button>
-      <button class="btn btn-sm" onclick="forceNextFreeze()">次スピン：フリーズ逆転</button>
-      <button class="btn btn-sm" onclick="openAgencyModal(true)">移籍・オーディション画面を開く</button>
-      <button class="btn btn-sm" onclick="boostStatsForTest()">全ステ+25（テスト用）</button>
+      <button class="btn btn-sm" onclick="setForce('gold')">次：金確定</button>
+      <button class="btn btn-sm" onclick="setForce('rainbow')">次：虹確定</button>
+      <button class="btn btn-sm" onclick="setForce('freeze')">次：フリーズ＆神曲</button>
+      <button class="btn btn-sm" onclick="setForce('rush')">次：バズRUSH</button>
+      <button class="btn btn-sm" onclick="boostExpAll()">全能力EXP大幅UP</button>
+      <button class="btn btn-sm" onclick="openAudition()">オーディション画面</button>
     </div>
   </div>
 
-  <!-- SCREEN 1: SETUP -->
-  <div id="setupScreen" class="card">
-    <h2 style="margin-top:0;font-size:1.05rem;">プロフィール設定</h2>
-    <div class="grid-2" style="margin-bottom:12px;">
+  <!-- SETUP -->
+  <div id="setupView" class="box">
+    <div class="box-title">初期設定</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
       <div>
-        <label>名前（ステージネーム）</label>
-        <input type="text" id="inputName" value="星野 みなみ" maxlength="14" />
+        <label style="font-size:0.74rem;color:var(--sub);">名前</label>
+        <input type="text" id="nameInput" value="佐藤 さくら" maxlength="12" />
       </div>
       <div>
-        <label>活動開始年齢</label>
-        <select id="inputAge">
-          <option value="11">11歳（小学5年・キッズ枠）</option>
-          <option value="13" selected>13歳（中学1年・王道スタート）</option>
-          <option value="15">15歳（高校1年・勝負の年頃）</option>
-          <option value="17">17歳（高校3年・遅咲き挑戦）</option>
+        <label style="font-size:0.74rem;color:var(--sub);">開始年齢</label>
+        <select id="ageInput">
+          <option value="12">12歳（中学1年）</option>
+          <option value="14" selected>14歳（中学3年）</option>
+          <option value="16">16歳（高校1年）</option>
+          <option value="18">18歳（高校3年）</option>
         </select>
       </div>
     </div>
 
-    <div style="margin-bottom:12px;">
-      <label>初期タイプ（基礎ステータス配分）</label>
-      <div class="grid-2" id="typeSelector">
-        <button type="button" class="focus-btn active" data-type="vocal">
-          <span class="f-title">🎤 歌ダンス実力派</span>
-          <span class="f-sub">歌唱・ダンス高め（大手王道向き）</span>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:0.74rem;color:var(--sub);display:block;margin-bottom:5px;">初期タイプ（G〜Sの初期ランクに影響）</label>
+      <div class="act-grid" id="typeGrid">
+        <button type="button" class="act-btn active" data-t="vocal">
+          <strong>🎤 歌ダンス型</strong>
+          <small>歌唱・ダンスがE〜Dスタート</small>
         </button>
-        <button type="button" class="focus-btn" data-type="visual">
-          <span class="f-title">✨ ビジュアル原石型</span>
-          <span class="f-sub">ビジュアル・SNS高め（選抜・バズ向き）</span>
+        <button type="button" class="act-btn" data-t="visual">
+          <strong>✨ ビジュ・SNS型</strong>
+          <small>ビジュアル・SNSがE〜Dスタート</small>
         </button>
-        <button type="button" class="focus-btn" data-type="fansa">
-          <span class="f-title">💖 愛嬌・釣り師型</span>
-          <span class="f-sub">ファンサ・体力高め（現場叩き上げ向き）</span>
+        <button type="button" class="act-btn" data-t="fansa">
+          <strong>💖 ファンサ・体力型</strong>
+          <small>ファンサ・体力がE〜Dスタート</small>
         </button>
-        <button type="button" class="focus-btn" data-type="balance">
-          <span class="f-title">🌟 バランス・強運型</span>
-          <span class="f-sub">全ステ均等＋運高め</span>
+        <button type="button" class="act-btn" data-t="luck">
+          <strong>🍀 強運・原石型</strong>
+          <small>運がDスタート・抽選補正あり</small>
         </button>
       </div>
     </div>
 
-    <div class="card" style="background:var(--panel-2);margin-bottom:14px;">
+    <div class="box" style="background:var(--card-2);margin-bottom:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:0.75rem;color:var(--muted);">天賦の才（初期特性ガチャ）</div>
-          <div id="traitName" style="font-weight:800;font-size:1rem;color:#fbbf24;"></div>
-          <div id="traitDesc" style="font-size:0.8rem;color:var(--muted);"></div>
+          <div style="font-size:0.7rem;color:var(--sub);">初期特性</div>
+          <div id="setupTraitName" style="font-weight:900;color:var(--gold);"></div>
+          <div id="setupTraitDesc" style="font-size:0.75rem;color:var(--sub);"></div>
         </div>
-        <button type="button" class="btn btn-sm" id="rerollTraitBtn">🎲 引き直す</button>
+        <button type="button" class="btn btn-sm" id="rerollBtn">引き直す</button>
       </div>
     </div>
 
-    <button class="btn btn-primary" id="startGameBtn">オーディションへ進む（人生スタート）</button>
+    <button class="btn-spin" id="startBtn">オーディションに挑戦する</button>
   </div>
 
-  <!-- SCREEN 2: MAIN GAME -->
-  <div id="gameScreen" class="hidden">
-    <!-- Header Status -->
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+  <!-- GAME -->
+  <div id="gameView" class="hidden">
+    <!-- Profile & Venue -->
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <div>
-          <div style="font-size:1.1rem;font-weight:800;">
-            <span id="dispName"></span>
-            <span class="badge" id="dispAge" style="margin-left:6px;"></span>
-            <span class="badge" id="dispCareerYear"></span>
-          </div>
-          <div style="font-size:0.84rem;color:#ff85b3;font-weight:700;margin-top:3px;" id="dispAgency"></div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
-            ステージ階級：<strong style="color:#38bdf8;" id="dispVenue"></strong> ｜ 総合スコア：<strong style="color:#fbbf24;" id="dispTotalScore">0</strong>
-          </div>
+          <span style="font-size:1.05rem;font-weight:900;" id="gName"></span>
+          <span class="pill" id="gAge"></span>
+          <span class="pill" id="gPos" style="color:var(--pink);"></span>
         </div>
-        <div style="text-align:right;">
-          <span class="badge" id="dispTrait" style="color:#fbbf24;"></span>
-          <div id="rushBadge" class="hidden" style="margin-top:4px;"><span class="pill-rush">🔥 バズRUSH中！</span></div>
-        </div>
+        <span class="pill" id="gTrait" style="color:var(--gold);"></span>
       </div>
-
-      <!-- Hit Song Stock -->
-      <div id="hitSongBox" class="hidden" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);font-size:0.8rem;">
-        💿 代表曲バフ：<strong id="hitSongText" style="color:#fbbf24;"></strong>
+      <div style="font-size:0.8rem;color:var(--sub);margin-top:6px;">
+        所属：<strong style="color:var(--text);" id="gAgency"></strong>
       </div>
+      <div style="font-size:0.78rem;color:var(--blue);font-weight:700;margin-top:2px;">
+        ステージ：<span id="gVenue"></span> <span id="gRush" class="hidden" style="color:var(--gold);margin-left:6px;">🔥バズRUSH</span>
+      </div>
+      <div id="gSongs" class="hidden" style="font-size:0.76rem;color:var(--gold);margin-top:4px;"></div>
     </div>
 
-    <!-- 7 Stats -->
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-weight:800;font-size:0.88rem;">7つのアイドル能力</span>
-        <span style="font-size:0.75rem;color:var(--muted);" id="statConditionHint"></span>
+    <!-- Life Map (1マス = 1年) -->
+    <div class="box">
+      <div class="box-title">
+        <span>人生地図（1マス = 1年）</span>
+        <span id="gYearCount">0年目</span>
       </div>
-      <div id="statsContainer"></div>
+      <div class="life-map" id="lifeMap"></div>
     </div>
 
-    <!-- Focus Selection -->
-    <div class="card">
-      <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">今年の重点方針（伸びる能力・発生イベントが変化）</div>
-      <div class="grid-2" id="focusContainer">
-        <button type="button" class="focus-btn active" data-focus="lesson">
-          <span class="f-title">🎵 歌・ダンス徹底強化</span>
-          <span class="f-sub">歌唱・ダンス↑↑ / 昇格・実力評価に有利</span>
-        </button>
-        <button type="button" class="focus-btn" data-focus="buzz">
-          <span class="f-title">📱 ビジュ磨き＆SNS発信</span>
-          <span class="f-sub">ビジュアル・SNS↑↑ / TikTokバズ率UP</span>
-        </button>
-        <button type="button" class="focus-btn" data-focus="live">
-          <span class="f-title">🔥 現場ライブ・特典会全力</span>
-          <span class="f-sub">ファンサ・体力↑↑ / 動員・移籍スカウト率UP</span>
-        </button>
-        <button type="button" class="focus-btn" data-focus="rest">
-          <span class="f-title">🌿 体調管理・メンタルケア</span>
-          <span class="f-sub">体力大幅回復・運↑ / 炎上・休止リスク軽減</span>
-        </button>
+    <!-- Ranks G ~ S -->
+    <div class="box">
+      <div class="box-title">
+        <span>能力ランク（G → S）</span>
+        <span id="gRankSummary">総合評価：G</span>
       </div>
-
-      <div style="margin-top:12px;">
-        <button class="btn btn-primary" id="spinBtn">🎰 1年を回す（春夏秋冬スロット）</button>
-      </div>
+      <div class="rank-grid" id="rankGrid"></div>
     </div>
 
-    <!-- Slot Output -->
-    <div class="slot-stage" id="slotStage">
+    <!-- Slot Stage -->
+    <div class="slot-box" id="slotBox">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="badge" id="slotTierBadge">READY</span>
-        <span style="font-size:0.76rem;color:var(--muted);" id="slotSubInfo">方針を選んでスロットを回そう</span>
+        <span class="pill" id="slotBadge">待機中</span>
+        <span style="font-size:0.74rem;color:var(--sub);" id="slotYearLabel">1年を回そう</span>
       </div>
-      <div class="slot-reel" id="slotReel">タップしてアイドル人生の1年をスタート！</div>
-      <div class="season-list" id="seasonList"></div>
+      <div class="reel-main" id="reelMain">今年の活動方針を選んでスロットを回す！</div>
+      <div id="seasonLogs"></div>
     </div>
 
-    <!-- Action Bar (Transfer / Graduation) -->
-    <div class="card" style="margin-top:14px;">
-      <div style="font-weight:800;font-size:0.86rem;margin-bottom:8px;">キャリアの選択（移籍・オーディション・卒業）</div>
-      <div class="grid-2">
-        <button class="btn" id="openAuditionBtn">🏢 オーディション・移籍挑戦</button>
-        <button class="btn" id="graduateBtn" disabled>🎓 卒業・引退して結果を見る</button>
+    <!-- Focus + Spin -->
+    <div class="box">
+      <div class="box-title">今年の活動方針（どれを伸ばす？）</div>
+      <div class="act-grid" id="focusGrid" style="margin-bottom:10px;">
+        <button type="button" class="act-btn active" data-f="vocal">
+          <strong>🎤 歌・ダンスレッスン</strong>
+          <small>歌唱・ダンスEXP大幅UP</small>
+        </button>
+        <button type="button" class="act-btn" data-f="sns">
+          <strong>📱 ビジュ＆SNS発信</strong>
+          <small>ビジュアル・SNS EXP大幅UP</small>
+        </button>
+        <button type="button" class="act-btn" data-f="live">
+          <strong>🔥 対バン＆特典会</strong>
+          <small>ファンサ・体力 EXP大幅UP</small>
+        </button>
+        <button type="button" class="act-btn" data-f="rest">
+          <strong>🌿 休養＆リフレッシュ</strong>
+          <small>体力回復＋運EXP UP</small>
+        </button>
       </div>
-      <div style="font-size:0.74rem;color:var(--muted);margin-top:6px;">
-        ※16歳以上から好きなタイミングで「卒業・引退」を選んでキャリアを締めくくれます（30歳到達で殿堂入り完結）。
+      <button class="btn-spin" id="spinBtn">🎰 1年を回す（SLOT）</button>
+    </div>
+
+    <!-- Audition & Graduate -->
+    <div class="box">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn" id="audBtn">🏢 事務所オーディション</button>
+        <button class="btn" id="gradBtn" disabled>🎓 卒業・引退する</button>
+      </div>
+      <div style="font-size:0.72rem;color:var(--sub);margin-top:6px;">
+        ※16歳以上からいつでも卒業可能（30歳まで継続可）。大手の事務所は能力が高いほど合格率UP。
       </div>
     </div>
   </div>
 
-  <!-- SCREEN 3: RESULT -->
-  <div id="resultScreen" class="hidden">
-    <div class="result-frame" id="resultFrame">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="badge" id="resRankBadge">RANK</span>
-        <span style="font-size:0.8rem;color:var(--muted);" id="resPopulationRank"></span>
+  <!-- RESULT -->
+  <div id="resultView" class="hidden">
+    <div class="box" id="resultCard" style="border-width:2px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="pill" id="rFrameBadge">RANK</span>
+        <span style="font-size:0.76rem;color:var(--sub);" id="rPop"></span>
       </div>
-      <div style="font-size:0.85rem;color:#fbbf24;font-weight:800;" id="resTitle"></div>
-      <h2 style="margin:4px 0 8px;font-size:1.35rem;" id="resName"></h2>
-      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;" id="resSummary"></div>
-
-      <div class="grid-3" style="margin-bottom:14px;">
-        <div class="card" style="padding:10px;margin:0;text-align:center;">
-          <div style="font-size:0.72rem;color:var(--muted);">最終総合力</div>
-          <div style="font-size:1.2rem;font-weight:900;color:#fbbf24;" id="resTotal"></div>
-        </div>
-        <div class="card" style="padding:10px;margin:0;text-align:center;">
-          <div style="font-size:0.72rem;color:var(--muted);">到達ステージ</div>
-          <div style="font-size:0.95rem;font-weight:800;color:#38bdf8;" id="resVenue"></div>
-        </div>
-        <div class="card" style="padding:10px;margin:0;text-align:center;">
-          <div style="font-size:0.72rem;color:var(--muted);">活動歴</div>
-          <div style="font-size:0.95rem;font-weight:800;" id="resYears"></div>
-        </div>
-      </div>
-
-      <div id="resStatsContainer" style="margin-bottom:14px;"></div>
-
-      <div style="font-size:0.8rem;font-weight:800;margin-bottom:6px;">キャリアハイライト</div>
-      <div id="resHighlights" style="font-size:0.8rem;color:var(--muted);display:grid;gap:4px;"></div>
+      <div style="color:var(--gold);font-weight:900;font-size:0.9rem;margin-top:8px;" id="rTitle"></div>
+      <h2 style="margin:2px 0 6px;font-size:1.3rem;" id="rName"></h2>
+      <div style="font-size:0.8rem;color:var(--sub);margin-bottom:10px;" id="rMeta"></div>
+      <div class="rank-grid" id="rRanks" style="margin-bottom:12px;"></div>
+      <div style="font-size:0.78rem;font-weight:800;margin-bottom:4px;">主な出来事</div>
+      <div id="rLogs" style="font-size:0.78rem;color:var(--sub);"></div>
     </div>
-
-    <div style="margin-top:14px;">
-      <button class="btn btn-primary" onclick="location.reload()">もう1回別のアイドル人生を始める</button>
-    </div>
+    <button class="btn-spin" onclick="location.reload()">もう1回やり直す</button>
   </div>
 </div>
 
-<!-- AGENCY / TRANSFER MODAL -->
-<div class="modal-backdrop hidden" id="agencyModal">
+<!-- AUDITION MODAL -->
+<div class="backdrop hidden" id="audModal">
   <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;font-size:1.05rem;" id="modalTitle">所属事務所・オーディション選択</h3>
-      <button class="btn btn-sm" id="closeModalBtn">閉じる</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:1rem;">事務所オーディション（能力＋運で確率判定）</strong>
+      <button class="btn btn-sm" id="closeAudBtn">閉じる</button>
     </div>
-    <p style="font-size:0.8rem;color:var(--muted);margin-top:0;" id="modalDesc">
-      あなたの現在の能力値によって挑戦できる事務所（界隈）が変わります。条件を満たしていれば合格確定です！
+    <p style="font-size:0.76rem;color:var(--sub);margin-top:0;">
+      合格率が高いほど受かりやすいですが、落ちても「一般人」として活動を続けられます。
     </p>
-    <div id="agencyList"></div>
+    <div id="audList"></div>
   </div>
 </div>
 
-<!-- FREEZE OVERLAY -->
-<div class="freeze-overlay hidden" id="freezeOverlay">
-  <div>……プツン。</div>
-  <div style="font-size:0.9rem;color:#fbbf24;margin-top:8px;">運命の歯車が動き出す――</div>
+<!-- FREEZE -->
+<div class="freeze-screen hidden" id="freezeScreen">
+  <div>……プツッ。</div>
+  <div style="font-size:0.95rem;color:var(--gold);margin-top:8px;">超激レア演出・フリーズ発生！</div>
 </div>
 
 <script>
-const STAT_DEFS = [
-  { key: 'vocal',  label: '歌唱',     color: '#38bdf8' },
-  { key: 'dance',  label: 'ダンス',   color: '#818cf8' },
-  { key: 'visual', label: 'ビジュアル', color: '#f472b6' },
-  { key: 'fansa',  label: 'ファンサ', color: '#fb7185' },
-  { key: 'sns',    label: 'SNS発信',  color: '#fbbf24' },
-  { key: 'stamina',label: '体力メンタル', color: '#34d399' },
-  { key: 'luck',   label: '運・巡り合わせ', color: '#a78bfa' }
+const RANKS = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S'];
+// EXP per rank step = 100 (0~799 -> G~S)
+const SKILLS = [
+  { key: 'vocal',   name: '歌唱',     sub: '歌・表現力' },
+  { key: 'dance',   name: 'ダンス',   sub: '振付・キレ' },
+  { key: 'visual',  name: 'ビジュアル', sub: '華・映え' },
+  { key: 'fansa',   name: 'ファンサ', sub: '特典会・レス' },
+  { key: 'sns',     name: 'SNS',      sub: '拡散・バズ' },
+  { key: 'stamina', name: '体力',     sub: '現場耐性' },
+  { key: 'luck',    name: '運',       sub: '引き・巡り' }
 ];
 
 const TRAITS = [
-  { name: '天性の釣り師', desc: 'ファンサの伸び+35%＆特典会イベントで追加ボーナス', bonus: { fansa: 1.35 } },
-  { name: 'バズ体質', desc: 'SNSの伸び+35%＆TikTokバズRUSH突入率UP', bonus: { sns: 1.35, rushUp: true } },
-  { name: '絶対音感＆リズム鬼', desc: '歌唱・ダンスの伸び+25%', bonus: { vocal: 1.25, dance: 1.25 } },
-  { name: '鉄のメンタル', desc: '体力が減りにくく、炎上・不調イベントを無効化しやすい', bonus: { stamina: 1.3, safe: true } },
-  { name: '運営の推し枠', desc: '運+30%＆楽曲ガチャ・昇格判定で優遇される', bonus: { luck: 1.3, promoUp: true } },
-  { name: '原石の輝き', desc: 'ビジュアルの伸び+35%＆スカウト発生率UP', bonus: { visual: 1.35 } }
-];
-
-const VENUES = [
-  { name: 'ライブハウス（動員30人）', minFame: 0 },
-  { name: '渋谷O-WEST規模（動員500人）', minFame: 60 },
-  { name: 'Zepp / 豊洲PIT（動員2,500人）', minFame: 150 },
-  { name: 'ホールツアー / 野音（動員5,000人）', minFame: 270 },
-  { name: '日本武道館 / アリーナ（動員1万人）', minFame: 420 },
-  { name: '全国ドーム / 国民的ステージ', minFame: 600 }
+  { name: '天性の釣り師', desc: 'ファンサEXP +30%', mult: { fansa: 1.3 } },
+  { name: 'バズ体質', desc: 'SNS EXP +30%＆バズRUSH率UP', mult: { sns: 1.3 }, rushBoost: 1.5 },
+  { name: '歌ダンスの鬼', desc: '歌唱・ダンスEXP +20%', mult: { vocal: 1.2, dance: 1.2 } },
+  { name: '鉄の体力', desc: '体力EXP +35%＆疲れにくい', mult: { stamina: 1.35 }, tough: true },
+  { name: '強運の持ち主', desc: '運EXP +30%＆オーディション合格率+10%', mult: { luck: 1.3 }, audBoost: 10 }
 ];
 
 const AGENCIES = [
   {
-    id: 'hello',
-    name: '大手・実力主義王道系（ハロ・LDH系モデル）',
-    tag: '研修生スタート／生歌・ダンス至上主義',
-    desc: '基礎レッスンが超ハード。最初は研修生だが、昇格すれば武道館・アリーナ常連の厚い固定ファンがつく。',
-    reqText: '条件：歌唱 + ダンス が 48以上',
-    check: (s) => (s.vocal + s.dance) >= 48,
-    startRank: '研修生',
-    growth: { vocal: 4, dance: 4, stamina: 2, visual: 1, fansa: 1, sns: 1, luck: 1 },
-    fameMult: 1.2
+    id: 'major_vocal',
+    name: '大手・実力王道プロダクション',
+    tag: '研修生スタート／歌・ダンス重視（確率判定）',
+    desc: '合格すれば研修生からスタート。歌とダンスのランクが高いほど合格率アップ。',
+    pos: '研修生',
+    growth: { vocal: 38, dance: 38, stamina: 20, visual: 12, fansa: 12, sns: 10, luck: 14 },
+    calcProb: (exp) => {
+      const base = 15 + ((exp.vocal + exp.dance) / 1400) * 65 + (exp.luck / 800) * 15;
+      return Math.min(92, Math.max(8, Math.round(base)));
+    }
   },
   {
-    id: 'sakamichi',
-    name: '大手・国民的ビジュアル選抜系（坂道・48・スタダモデル）',
-    tag: '大型メディア＆選抜競争',
-    desc: '写真集・ドラマ・大型歌番組のチャンスが豊富。ファンサ（ミーグリ完売）とビジュアルでセンターを狙う。',
-    reqText: '条件：ビジュアル 28以上（または 運 30以上）',
-    check: (s) => s.visual >= 28 || s.luck >= 30,
-    startRank: '新期生（アンダー）',
-    growth: { visual: 4, fansa: 3, sns: 2, dance: 2, vocal: 1, stamina: 1, luck: 2 },
-    fameMult: 1.3
+    id: 'major_idol',
+    name: '大手・国民的アイドルレーベル',
+    tag: '選抜競争／ビジュアル・運重視（確率判定）',
+    desc: '大型番組や選抜チャンスが魅力。ビジュアルと運が高いほど通りやすい。',
+    pos: '研究生',
+    growth: { visual: 38, fansa: 26, sns: 24, dance: 20, vocal: 15, stamina: 16, luck: 20 },
+    calcProb: (exp) => {
+      const base = 18 + (exp.visual / 700) * 50 + (exp.luck / 700) * 20;
+      return Math.min(90, Math.max(10, Math.round(base)));
+    }
   },
   {
-    id: 'heroines',
-    name: '新興・TikTokバズ＆可愛い特化系（ヒロインズ・カワラボモデル）',
-    tag: 'SNS拡散爆発・Zepp急成長',
-    desc: 'デビューが速く、1曲バズるとフォロワーと動員が桁違いに跳ね上がる現代型最強ルート。',
-    reqText: '条件：SNS発信 + ビジュアル が 45以上',
-    check: (s) => (s.sns + s.visual) >= 45,
-    startRank: '正規メンバー',
-    growth: { sns: 5, visual: 3, fansa: 2, dance: 2, vocal: 1, stamina: 1, luck: 1 },
-    fameMult: 1.25
+    id: 'buzz_lab',
+    name: '新興・SNSバズ特化事務所',
+    tag: '即デビュー／SNS・ビジュアル重視（確率判定）',
+    desc: 'トレンドとTikTok拡散に強い。SNSとビジュアルのランクが合格率に直結。',
+    pos: '正規メンバー',
+    growth: { sns: 42, visual: 32, fansa: 24, dance: 20, vocal: 14, stamina: 16, luck: 16 },
+    calcProb: (exp) => {
+      const base = 22 + ((exp.sns + exp.visual) / 1300) * 60;
+      return Math.min(95, Math.max(15, Math.round(base)));
+    }
   },
   {
-    id: 'underground',
-    name: 'ライブ現場・地下叩き上げ事務所（対バン＆特典会中心）',
-    tag: '条件なし即デビュー・現場力爆伸び',
-    desc: '週末対バン3回し＆特典会漬けでファンサと体力が異常成長。育った後に大手へ「移籍転生」する下克上が熱い！',
-    reqText: '条件：なし（誰でも即デビュー可能）',
-    check: () => true,
-    startRank: '現場アイドル',
-    growth: { fansa: 5, stamina: 4, sns: 2, dance: 2, vocal: 2, visual: 1, luck: 1 },
-    fameMult: 0.95
+    id: 'live_house',
+    name: '中小・ライブ現場叩き上げ事務所',
+    tag: '高確率で受かりやすい／対バン＆特典会中心',
+    desc: '現場の場数で鍛えるルート。合格しやすく、ファンサと体力がグングン伸びる。',
+    pos: 'ライブメンバー',
+    growth: { fansa: 42, stamina: 34, sns: 22, dance: 22, vocal: 18, visual: 14, luck: 14 },
+    calcProb: (exp) => {
+      const base = 65 + (exp.fansa / 700) * 25;
+      return Math.min(98, Math.max(55, Math.round(base)));
+    }
   }
 ];
 
-let state = {
-  name: '星野 みなみ',
-  age: 13,
-  startAge: 13,
-  careerYears: 0,
-  stats: { vocal: 15, dance: 15, visual: 15, fansa: 15, sns: 15, stamina: 50, luck: 15 },
+const VENUES = [
+  'ライブハウス（動員30人）',
+  '渋谷O-WEST級（動員500人）',
+  'Zepp / 豊洲PIT（動員2,500人）',
+  'ホールツアー（動員5,000人）',
+  '日本武道館（動員1万人）',
+  '全国ドーム（国民的ステージ）'
+];
+
+let G = {
+  name: '佐藤 さくら',
+  age: 14,
+  startAge: 14,
+  years: 0,
+  exp: { vocal: 80, dance: 80, visual: 80, fansa: 80, sns: 80, stamina: 140, luck: 80 },
   trait: TRAITS[0],
-  agency: null,
-  rankTitle: '無所属',
-  focus: 'lesson',
-  fame: 0,
-  rushTurns: 0,
-  hitSongs: [],
-  highlights: [],
-  transferCount: 0,
-  forcedTier: null,
-  forcedRush: false,
-  forcedFreeze: false,
-  spinning: false
+  agency: null, // null = 一般人
+  pos: '一般人',
+  focus: 'vocal',
+  fameExp: 0,
+  rush: 0,
+  songs: [],
+  map: [], // { age, tier }
+  logs: [],
+  forced: null,
+  busy: false
 };
 
-// Init Setup
-let selectedType = 'vocal';
-let currentTrait = TRAITS[0];
-
-function rollTrait() {
-  currentTrait = TRAITS[Math.floor(Math.random() * TRAITS.length)];
-  document.getElementById('traitName').textContent = currentTrait.name;
-  document.getElementById('traitDesc').textContent = currentTrait.desc;
+function getRankIdx(expVal) {
+  return Math.min(7, Math.max(0, Math.floor(expVal / 100)));
 }
-rollTrait();
-document.getElementById('rerollTraitBtn').onclick = rollTrait;
+function getRankChar(expVal) {
+  return RANKS[getRankIdx(expVal)];
+}
+function getVenue() {
+  const idx = Math.min(VENUES.length - 1, Math.floor(G.fameExp / 160));
+  return VENUES[idx];
+}
 
-document.querySelectorAll('#typeSelector .focus-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('#typeSelector .focus-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedType = btn.dataset.type;
+let selType = 'vocal';
+let selTrait = TRAITS[0];
+
+function pickTrait() {
+  selTrait = TRAITS[Math.floor(Math.random() * TRAITS.length)];
+  document.getElementById('setupTraitName').textContent = selTrait.name;
+  document.getElementById('setupTraitDesc').textContent = selTrait.desc;
+}
+pickTrait();
+document.getElementById('rerollBtn').onclick = pickTrait;
+
+document.querySelectorAll('#typeGrid .act-btn').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#typeGrid .act-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    selType = b.dataset.t;
   };
 });
 
-document.querySelectorAll('#focusContainer .focus-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('#focusContainer .focus-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.focus = btn.dataset.focus;
+document.querySelectorAll('#focusGrid .act-btn').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#focusGrid .act-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    G.focus = b.dataset.f;
   };
 });
 
-document.getElementById('toggleDemoBtn').onclick = () => {
-  document.getElementById('demoPanel').classList.toggle('hidden');
+document.getElementById('demoToggle').onclick = () => {
+  document.getElementById('demoBox').classList.toggle('hidden');
 };
 
-if (new URLSearchParams(location.search).get('demo')) {
-  document.getElementById('demoPanel').classList.remove('hidden');
-}
+document.getElementById('startBtn').onclick = () => {
+  G.name = document.getElementById('nameInput').value.trim() || '佐藤 さくら';
+  G.age = parseInt(document.getElementById('ageInput').value, 10);
+  G.startAge = G.age;
+  G.trait = selTrait;
 
-document.getElementById('startGameBtn').onclick = () => {
-  const nameInput = document.getElementById('inputName').value.trim();
-  state.name = nameInput || '星野 みなみ';
-  state.age = parseInt(document.getElementById('inputAge').value, 10);
-  state.startAge = state.age;
-  state.trait = currentTrait;
-
-  // Base Stats by Type
-  const presets = {
-    vocal:   { vocal: 28, dance: 26, visual: 16, fansa: 15, sns: 14, stamina: 55, luck: 16 },
-    visual:  { vocal: 15, dance: 16, visual: 30, fansa: 18, sns: 25, stamina: 50, luck: 18 },
-    fansa:   { vocal: 16, dance: 18, visual: 18, fansa: 30, sns: 20, stamina: 60, luck: 16 },
-    balance: { vocal: 21, dance: 21, visual: 21, fansa: 21, sns: 21, stamina: 55, luck: 26 }
+  const baseMap = {
+    vocal:  { vocal: 220, dance: 210, visual: 90,  fansa: 80,  sns: 70,  stamina: 150, luck: 90 },
+    visual: { vocal: 80,  dance: 85,  visual: 230, fansa: 110, sns: 190, stamina: 140, luck: 100 },
+    fansa:  { vocal: 90,  dance: 100, visual: 100, fansa: 230, sns: 120, stamina: 210, luck: 90 },
+    luck:   { vocal: 110, dance: 110, visual: 120, fansa: 110, sns: 110, stamina: 150, luck: 260 }
   };
-  state.stats = { ...presets[selectedType] };
+  G.exp = { ...baseMap[selType] };
 
-  document.getElementById('setupScreen').classList.add('hidden');
-  document.getElementById('gameScreen').classList.remove('hidden');
-  updateUI();
-  openAgencyModal(false);
+  document.getElementById('setupView').classList.add('hidden');
+  document.getElementById('gameView').classList.remove('hidden');
+  renderGame();
+  openAudition(true);
 };
 
-function openAgencyModal(isTransfer) {
-  const modal = document.getElementById('agencyModal');
-  const list = document.getElementById('agencyList');
-  document.getElementById('modalTitle').textContent = isTransfer ? 'オーディション挑戦・事務所移籍（転生）' : '最初の所属事務所オーディション';
-  document.getElementById('modalDesc').textContent = isTransfer
-    ? '現在の高い能力値があれば、他界隈のトップ事務所へ移籍（転生コンボ）が可能です！'
-    : '初期能力の条件を満たしている事務所に合格できます。条件未達の事務所は今後の成長で挑戦可能！';
-
+function openAudition(isInitial = false) {
+  const list = document.getElementById('audList');
   list.innerHTML = '';
+
   AGENCIES.forEach(ag => {
-    const ok = ag.check(state.stats);
-    const isCurrent = state.agency && state.agency.id === ag.id;
-    const div = document.createElement('div');
-    div.className = 'agency-card' + (ok ? '' : ' locked');
-    div.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong style="font-size:0.92rem;">${ag.name}</strong>
-        <span class="badge" style="color:${ok ? '#34d399' : '#fb7185'};">${isCurrent ? '現在所属中' : (ok ? '合格圏内' : '能力不足')}</span>
+    let prob = ag.calcProb(G.exp);
+    if (G.trait.audBoost) prob = Math.min(99, prob + G.trait.audBoost);
+    const current = G.agency && G.agency.id === ag.id;
+
+    const card = document.createElement('div');
+    card.className = 'aud-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.9rem;">${ag.name}</strong>
+        <span class="pill" style="color:var(--gold);">合格率 ${prob}%</span>
       </div>
-      <div style="font-size:0.76rem;color:#fbbf24;margin:3px 0;">${ag.tag}</div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">${ag.desc}</div>
-      <div style="font-size:0.76rem;font-weight:700;margin-bottom:8px;">${ag.reqText}</div>
+      <div style="font-size:0.74rem;color:var(--blue);margin:2px 0;">${ag.tag}</div>
+      <div style="font-size:0.76rem;color:var(--sub);margin-bottom:8px;">${ag.desc}</div>
     `;
+
     const btn = document.createElement('button');
     btn.className = 'btn btn-sm';
-    btn.textContent = isCurrent ? '所属中' : (ok ? (isTransfer ? 'この事務所へ移籍（転生）する' : 'ここに合格・加入する') : '条件未達');
-    btn.disabled = !ok || isCurrent;
+    btn.textContent = current ? '所属中' : 'このオーディションを受ける';
+    btn.disabled = current;
     btn.onclick = () => {
-      if (isTransfer && state.agency) {
-        state.transferCount++;
-        // Transfer Combo Bonus!
-        let comboMsg = `${state.agency.name.split('（')[0]}から${ag.name.split('（')[0]}へ電撃移籍！`;
-        if (state.agency.id === 'underground' && state.stats.fansa >= 45) {
-          state.fame += 45;
-          comboMsg += '【現場叩き上げ転生コンボ】鬼のファンサ力で即選抜＆ファン大移動！';
-        } else if (state.agency.id === 'hello' && (state.stats.vocal + state.stats.dance) >= 90) {
-          state.fame += 45;
-          comboMsg += '【実力派転生コンボ】圧倒的パフォーマンス力で即エース待遇！';
+      const hit = Math.random() * 100 < prob;
+      document.getElementById('audModal').classList.add('hidden');
+      if (hit) {
+        G.agency = ag;
+        G.pos = ag.pos;
+        G.logs.unshift(`【合格】${ag.name}（${ag.pos}）に加入！`);
+        alert(`合格おめでとう！${ag.name}（${ag.pos}）としてスタートします。`);
+      } else {
+        if (isInitial || !G.agency) {
+          G.agency = null;
+          G.pos = '一般人';
+          G.logs.unshift(`【不採用】${ag.name}のオーディションに落選。一般人として力をつけることに。`);
+          alert(`今回は残念……！${ag.name}には届かず「一般人」スタートになります。力をつけて再挑戦しよう！`);
         } else {
-          state.fame += 20;
+          G.logs.unshift(`【不採用】${ag.name}の移籍審査は通過ならず。現所属で巻き返す。`);
+          alert(`今回は落選！現在の環境でさらにランクを上げて再挑戦しよう。`);
         }
-        state.highlights.push(`${state.age}歳：${comboMsg}`);
       }
-      state.agency = ag;
-      state.rankTitle = ag.startRank;
-      modal.classList.add('hidden');
-      updateUI();
+      renderGame();
     };
-    div.appendChild(btn);
-    list.appendChild(div);
+    card.appendChild(btn);
+    list.appendChild(card);
   });
 
-  document.getElementById('closeModalBtn').style.display = isTransfer ? 'inline-flex' : 'none';
-  modal.classList.remove('hidden');
-}
-
-document.getElementById('closeModalBtn').onclick = () => {
-  document.getElementById('agencyModal').classList.add('hidden');
-};
-document.getElementById('openAuditionBtn').onclick = () => openAgencyModal(true);
-
-function getTotalScore() {
-  const s = state.stats;
-  return Math.round(s.vocal + s.dance + s.visual + s.fansa + s.sns + s.luck + (state.fame * 0.45));
-}
-
-function getCurrentVenue() {
-  let current = VENUES[0];
-  for (const v of VENUES) {
-    if (state.fame >= v.minFame) current = v;
-  }
-  return current;
-}
-
-function updateUI() {
-  document.getElementById('dispName').textContent = state.name;
-  document.getElementById('dispAge').textContent = `${state.age}歳`;
-  document.getElementById('dispCareerYear').textContent = `活動${state.careerYears}年目`;
-  document.getElementById('dispAgency').textContent = state.agency
-    ? `${state.agency.name} ｜ 肩書：${state.rankTitle}`
-    : '無所属';
-  document.getElementById('dispVenue').textContent = getCurrentVenue().name;
-  document.getElementById('dispTotalScore').textContent = getTotalScore();
-  document.getElementById('dispTrait').textContent = `特性：${state.trait.name}`;
-
-  const rushBadge = document.getElementById('rushBadge');
-  if (state.rushTurns > 0) {
-    rushBadge.classList.remove('hidden');
-    rushBadge.innerHTML = `<span class="pill-rush">🔥 バズRUSH中（残り${state.rushTurns}年）</span>`;
-  } else {
-    rushBadge.classList.add('hidden');
-  }
-
-  if (state.hitSongs.length > 0) {
-    document.getElementById('hitSongBox').classList.remove('hidden');
-    document.getElementById('hitSongText').textContent = state.hitSongs.join(' / ');
-  }
-
-  // Stats render
-  const container = document.getElementById('statsContainer');
-  container.innerHTML = '';
-  STAT_DEFS.forEach(def => {
-    const val = Math.min(100, Math.max(0, Math.round(state.stats[def.key])));
-    const row = document.createElement('div');
-    row.className = 'stat-row';
-    row.innerHTML = `
-      <span style="font-weight:700;">${def.label}</span>
-      <div class="stat-bar-wrap"><div class="stat-bar" style="width:${val}%;background:${def.color};"></div></div>
-      <span style="text-align:right;font-weight:800;">${val}</span>
+  if (isInitial && !G.agency) {
+    const generalCard = document.createElement('div');
+    generalCard.className = 'aud-card';
+    generalCard.innerHTML = `
+      <strong style="font-size:0.88rem;">一般人として様子を見る</strong>
+      <div style="font-size:0.75rem;color:var(--sub);margin:4px 0 8px;">事務所には入らず、学業やレッスン・SNSで基礎ランクを磨く選択。</div>
     `;
-    container.appendChild(row);
-  });
+    const gBtn = document.createElement('button');
+    gBtn.className = 'btn btn-sm';
+    gBtn.textContent = '一般人から始める';
+    gBtn.onclick = () => {
+      G.pos = '一般人';
+      document.getElementById('audModal').classList.add('hidden');
+      renderGame();
+    };
+    generalCard.appendChild(gBtn);
+    list.appendChild(generalCard);
+  }
 
-  const stam = state.stats.stamina;
-  document.getElementById('statConditionHint').textContent =
-    stam <= 20 ? '⚠️ 疲労限界！休養推奨' : (stam >= 75 ? '✨ コンディション絶好調' : 'コンディション良好');
-
-  document.getElementById('graduateBtn').disabled = state.age < 16;
+  document.getElementById('audModal').classList.remove('hidden');
 }
 
-// Slot Execution
-document.getElementById('spinBtn').onclick = () => {
-  if (state.spinning) return;
-  runYearSpin();
-};
+document.getElementById('closeAudBtn').onclick = () => document.getElementById('audModal').classList.add('hidden');
+document.getElementById('audBtn').onclick = () => openAudition(false);
 
-function runYearSpin() {
-  state.spinning = true;
+function renderGame() {
+  document.getElementById('gName').textContent = G.name;
+  document.getElementById('gAge').textContent = `${G.age}歳`;
+  document.getElementById('gPos').textContent = G.pos;
+  document.getElementById('gTrait').textContent = `特性：${G.trait.name}`;
+  document.getElementById('gAgency').textContent = G.agency ? G.agency.name : '無所属（一般人）';
+  document.getElementById('gVenue').textContent = getVenue();
+  document.getElementById('gYearCount').textContent = `${G.years}年目`;
+
+  const rushEl = document.getElementById('gRush');
+  if (G.rush > 0) {
+    rushEl.classList.remove('hidden');
+    rushEl.textContent = `🔥バズRUSH（残り${G.rush}年）`;
+  } else {
+    rushEl.classList.add('hidden');
+  }
+
+  const songEl = document.getElementById('gSongs');
+  if (G.songs.length > 0) {
+    songEl.classList.remove('hidden');
+    songEl.textContent = `💿 神曲保有：${G.songs.join(' / ')}`;
+  } else {
+    songEl.classList.add('hidden');
+  }
+
+  // Life Map
+  const mapEl = document.getElementById('lifeMap');
+  mapEl.innerHTML = '';
+  G.map.forEach(m => {
+    const cell = document.createElement('div');
+    cell.className = `year-cell t-${m.tier}`;
+    cell.textContent = m.age;
+    mapEl.appendChild(cell);
+  });
+
+  // Ranks G ~ S
+  const grid = document.getElementById('rankGrid');
+  grid.innerHTML = '';
+  let sumIdx = 0;
+  SKILLS.forEach(sk => {
+    const val = G.exp[sk.key];
+    const rChar = getRankChar(val);
+    sumIdx += getRankIdx(val);
+    const div = document.createElement('div');
+    div.className = 'rank-item';
+    div.innerHTML = `
+      <div>
+        <div class="rank-name">${sk.name}</div>
+        <div class="rank-sub">${sk.sub}</div>
+      </div>
+      <div class="rank-badge rk-${rChar}">${rChar}</div>
+    `;
+    grid.appendChild(div);
+  });
+
+  const avgIdx = Math.min(7, Math.round(sumIdx / SKILLS.length));
+  document.getElementById('gRankSummary').textContent = `総合ランク：${RANKS[avgIdx]}`;
+  document.getElementById('gradBtn').disabled = G.age < 16;
+}
+
+// Spin
+document.getElementById('spinBtn').onclick = () => {
+  if (G.busy) return;
+  G.busy = true;
   document.getElementById('spinBtn').disabled = true;
 
-  // Determine Tier
-  let tier = decideTier();
-  let isFreeze = state.forcedFreeze || (tier === 'rainbow' && Math.random() < 0.35);
-  state.forcedTier = null;
-  state.forcedFreeze = false;
-
-  if (state.forcedRush) {
-    state.rushTurns = 3;
+  let tier = rollTier();
+  let isFreeze = false;
+  if (G.forced === 'freeze') {
     tier = 'rainbow';
-    state.forcedRush = false;
+    isFreeze = true;
+  } else if (G.forced === 'rush') {
+    G.rush = 3;
+    tier = 'gold';
+  } else if (G.forced === 'gold' || G.forced === 'rainbow') {
+    tier = G.forced;
+  } else if (tier === 'rainbow' && Math.random() < 0.4) {
+    isFreeze = true;
   }
+  G.forced = null;
 
-  const doResolve = () => {
-    const reel = document.getElementById('slotReel');
-    const stage = document.getElementById('slotStage');
-    stage.className = 'slot-stage';
-
-    const spinTexts = ['ボイトレ・振付確認中…', '夏の大型フェス抽選中…', '新曲ポジション発表…', 'SNSトレンド集計中…', '年間ハイライト確定！'];
-    let tick = 0;
-    const iv = setInterval(() => {
-      reel.textContent = spinTexts[tick % spinTexts.length];
-      tick++;
-      if (tick >= 8) {
-        clearInterval(iv);
-        applyYearOutcome(tier, isFreeze);
-        state.spinning = false;
+  const afterFreeze = () => {
+    const reel = document.getElementById('reelMain');
+    const box = document.getElementById('slotBox');
+    box.className = 'slot-box';
+    let cnt = 0;
+    const words = ['春：レッスン＆体制発表…', '夏：フェス＆現場勝負…', '秋：楽曲＆人気判定…', '冬：年末＆評価確定…'];
+    const timer = setInterval(() => {
+      reel.textContent = words[cnt % words.length];
+      cnt++;
+      if (cnt >= 7) {
+        clearInterval(timer);
+        resolveYear(tier, isFreeze);
+        G.busy = false;
         document.getElementById('spinBtn').disabled = false;
       }
-    }, 85);
+    }, 80);
   };
 
   if (isFreeze) {
-    const ov = document.getElementById('freezeOverlay');
-    ov.classList.remove('hidden');
+    const fs = document.getElementById('freezeScreen');
+    fs.classList.remove('hidden');
     setTimeout(() => {
-      ov.classList.add('hidden');
-      doResolve();
-    }, 1100);
+      fs.classList.add('hidden');
+      afterFreeze();
+    }, 1050);
   } else {
-    doResolve();
+    afterFreeze();
   }
-}
+};
 
-function decideTier() {
-  if (state.forcedTier) return state.forcedTier;
-  if (state.rushTurns > 0) return Math.random() < 0.65 ? 'rainbow' : 'gold';
-
-  const luckBonus = (state.stats.luck - 20) * 0.25;
+function rollTier() {
+  if (G.rush > 0) {
+    return Math.random() < 0.55 ? 'gold' : 'green';
+  }
+  const luckBonus = (getRankIdx(G.exp.luck) - 2) * 3;
   const r = Math.random() * 100 + luckBonus;
-  if (r > 96) return 'rainbow';
-  if (r > 83) return 'gold';
-  if (r > 60) return 'red';
-  if (r > 28) return 'green';
+  if (r > 97.5) return 'rainbow'; // 超激レア
+  if (r > 85) return 'gold';
+  if (r > 62) return 'red';
+  if (r > 32) return 'green';
   return 'blue';
 }
 
-function applyYearOutcome(tier, isFreeze) {
-  state.age++;
-  state.careerYears++;
-  const ag = state.agency;
-  const s = state.stats;
-  const b = state.trait.bonus || {};
+function resolveYear(tier, isFreeze) {
+  G.age++;
+  G.years++;
 
-  // Focus multipliers
-  const focusMult = {
-    lesson: { vocal: 1.8, dance: 1.8, visual: 0.7, fansa: 0.7, sns: 0.7, stamina: -6, luck: 0.8 },
-    buzz:   { vocal: 0.7, dance: 0.8, visual: 1.8, fansa: 0.9, sns: 1.9, stamina: -5, luck: 1.0 },
-    live:   { vocal: 1.0, dance: 1.1, visual: 0.8, fansa: 1.9, sns: 1.0, stamina: -7, luck: 1.0 },
-    rest:   { vocal: 0.6, dance: 0.6, visual: 1.1, fansa: 0.8, sns: 0.8, stamina: +22, luck: 1.6 }
-  }[state.focus];
+  const prevRanks = {};
+  SKILLS.forEach(s => prevRanks[s.key] = getRankChar(G.exp[s.key]));
 
-  const tierMult = { blue: 0.8, green: 1.1, red: 1.45, gold: 2.0, rainbow: 2.8 }[tier];
+  const tierFactor = { blue: 0.75, green: 1.0, red: 1.45, gold: 2.1, rainbow: 3.1 }[tier];
+  const agGrowth = G.agency ? G.agency.growth : { vocal: 18, dance: 18, visual: 18, fansa: 14, sns: 20, stamina: 16, luck: 14 };
 
-  // Apply stat growth
-  ['vocal', 'dance', 'visual', 'fansa', 'sns', 'luck'].forEach(k => {
-    const base = ag.growth[k] || 1;
-    const tBonus = b[k] || 1;
-    const gain = base * focusMult[k] * tierMult * tBonus * (0.85 + Math.random() * 0.35);
-    s[k] = Math.min(100, s[k] + gain);
+  const focusBoost = {
+    vocal: { vocal: 1.85, dance: 1.75, visual: 0.7, fansa: 0.6, sns: 0.6, stamina: 0.8, luck: 0.8 },
+    sns:   { vocal: 0.6,  dance: 0.7,  visual: 1.85, fansa: 0.8, sns: 1.95, stamina: 0.8, luck: 1.0 },
+    live:  { vocal: 1.0,  dance: 1.1,  visual: 0.7, fansa: 1.9, sns: 0.9, stamina: 1.75, luck: 0.9 },
+    rest:  { vocal: 0.5,  dance: 0.5,  visual: 1.0, fansa: 0.7, sns: 0.7, stamina: 1.6, luck: 1.85 }
+  }[G.focus];
+
+  SKILLS.forEach(s => {
+    const tMult = (G.trait.mult && G.trait.mult[s.key]) ? G.trait.mult[s.key] : 1;
+    const gain = (agGrowth[s.key] || 15) * focusBoost[s.key] * tierFactor * tMult * (0.8 + Math.random() * 0.4);
+    G.exp[s.key] = Math.min(799, G.exp[s.key] + gain);
   });
 
-  // Stamina change
-  let stamDelta = focusMult.stamina + (ag.id === 'underground' ? -2 : 0);
-  if (b.safe && stamDelta < 0) stamDelta = Math.ceil(stamDelta * 0.5);
-  s.stamina = Math.max(0, Math.min(100, s.stamina + stamDelta));
-
-  // Fame & Hit Song stock bonus
-  let fameGain = (8 + (s.vocal + s.dance + s.visual + s.fansa + s.sns) * 0.12) * tierMult * ag.fameMult;
-  fameGain += state.hitSongs.length * 14;
-  if (state.rushTurns > 0) {
-    fameGain *= 1.45;
-    state.rushTurns--;
+  // Fame & Rush
+  let fameGain = (G.agency ? 22 : 6) * tierFactor;
+  fameGain += G.songs.length * 45;
+  if (G.rush > 0) {
+    fameGain *= 1.5;
+    G.rush--;
   }
-  state.fame += Math.round(fameGain);
+  G.fameExp += Math.round(fameGain);
 
-  // Build 4 Seasons + Highlight
-  const seasons = buildSeasonEvents(tier, isFreeze);
+  // Super Rare: Hit Song (very low probability!)
+  let hitSongText = '';
+  const songChance = isFreeze ? 0.85 : (tier === 'rainbow' ? 0.35 : (tier === 'gold' ? 0.04 : 0.005));
+  if (Math.random() < songChance && G.agency) {
+    const titles = ['『夢見るステージライン』', '『君と見た光』', '『キミ色ステップ』', '『ネオンの向こう側』'];
+    const picked = titles[Math.floor(Math.random() * titles.length)];
+    if (!G.songs.includes(picked)) {
+      G.songs.push(picked);
+      hitSongText = `💿 超激レア「神曲」獲得！代表曲 ${picked} が誕生！`;
+      G.logs.unshift(`${G.age}歳：超激レア神曲 ${picked} を引き当てた！`);
+    }
+  }
 
-  // Render Slot Stage
-  const stage = document.getElementById('slotStage');
-  stage.className = `slot-stage tier-${tier}`;
-  const tierLabels = {
-    blue: 'BLUE｜堅実な下積み',
-    green: 'GREEN｜手応えあり',
-    red: 'RED｜チャンス到来！',
-    gold: 'GOLD｜大ブレイクの予感！',
-    rainbow: isFreeze ? 'RAINBOW FREEZE｜伝説の覚醒！' : 'RAINBOW｜神展開確定！'
+  // Buzz RUSH trigger
+  if ((tier === 'gold' || tier === 'rainbow') && G.rush === 0) {
+    const rushProb = (G.focus === 'sns' ? 0.35 : 0.15) * (G.trait.rushBoost || 1);
+    if (Math.random() < rushProb) {
+      G.rush = 2;
+      G.logs.unshift(`${G.age}歳：SNSで話題沸騰！バズRUSH突入！`);
+    }
+  }
+
+  // Promotion / Center check
+  if (G.agency && G.pos === '研修生' && (tier === 'gold' || tier === 'rainbow' || getRankIdx(G.exp.vocal) >= 3)) {
+    G.pos = '正規メンバー';
+    G.logs.unshift(`${G.age}歳：研修生から「正規メンバー」へ昇格！`);
+  } else if (G.agency && tier === 'rainbow') {
+    G.pos = 'センター・エース';
+  }
+
+  // Rank up check
+  const ups = [];
+  SKILLS.forEach(s => {
+    const afterChar = getRankChar(G.exp[s.key]);
+    if (prevRanks[s.key] !== afterChar) {
+      ups.push(`${s.name} ${prevRanks[s.key]}→${afterChar}`);
+    }
+  });
+
+  // Render Slot
+  const box = document.getElementById('slotBox');
+  box.className = `slot-box tier-${tier}`;
+  const badgeMap = {
+    blue: 'BLUE｜堅実な1年',
+    green: 'GREEN｜まずまずの手応え',
+    red: 'RED｜チャンス拡大！',
+    gold: 'GOLD｜大当たり・急成長！',
+    rainbow: isFreeze ? 'RAINBOW FREEZE｜神演出！' : 'RAINBOW｜最高峰の1年！'
   };
-  document.getElementById('slotTierBadge').textContent = tierLabels[tier];
-  document.getElementById('slotSubInfo').textContent = `${state.age}歳（活動${state.careerYears}年目）の記録`;
-  document.getElementById('slotReel').textContent = seasons.headline;
+  document.getElementById('slotBadge').textContent = badgeMap[tier];
+  document.getElementById('slotYearLabel').textContent = `${G.age}歳（${G.years}年目）`;
 
-  const list = document.getElementById('seasonList');
-  list.innerHTML = '';
-  seasons.items.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'season-item';
-    div.style.borderLeftColor = item.color;
-    div.innerHTML = `<span class="season-tag" style="color:${item.color};">${item.season}</span>${item.text}`;
-    list.appendChild(div);
-  });
+  const mainTitle = hitSongText
+    ? hitSongText
+    : (ups.length > 0 ? `ランク昇格！ ${ups.join(' / ')}` : `${G.age}歳のアイドル活動が進行`);
+  document.getElementById('reelMain').textContent = mainTitle;
 
-  updateUI();
+  const logs = document.getElementById('seasonLogs');
+  const seasonLines = [
+    `🌸 春：${G.agency ? G.pos + 'として新シーズンのレッスンとステージ準備。' : '一般人として基礎レッスンやSNS投稿をコツコツ継続。'}`,
+    `🌻 夏：${tier === 'gold' || tier === 'rainbow' ? '夏フェス・対バンで観客を沸かせ、熱気が一気に上昇！' : '夏のライブ現場・暑さ対策と向き合いながら場数を踏む。'}`,
+    `🍁 秋：${ups.length > 0 ? '努力が実り【' + ups.join('、') + '】にランクアップ！' : '新曲やパフォーマンスの精度を高め、次のチャンスを待つ。'}`,
+    `❄️ 冬：${tier === 'rainbow' ? '冬の大型ステージで圧巻の輝きを放つ！' : '年末の現場を締めくくり、来年に向けて手応えを掴む。'}`
+  ];
+  logs.innerHTML = seasonLines.map(l => `<div class="log-row">${l}</div>`).join('');
 
-  // Check Forced End (Stamina 0 or Age 30)
-  if (s.stamina <= 0) {
-    state.highlights.push(`${state.age}歳：過密スケジュールによりドクターストップ（体調不良で惜しまれつつ引退）`);
-    setTimeout(() => finishCareer('ドクターストップによる電撃引退'), 900);
-  } else if (state.age >= 30) {
-    state.highlights.push(`30歳：アイドル界のレジェンドとして満員の卒業公演を開催`);
-    setTimeout(() => finishCareer('30歳・伝説の現役レジェンド卒業'), 900);
+  G.map.push({ age: G.age, tier });
+  renderGame();
+
+  if (G.age >= 30) {
+    setTimeout(() => showResult('30歳・現役の集大成を迎えて卒業'), 700);
   }
 }
 
-function buildSeasonEvents(tier, isFreeze) {
-  const ag = state.agency.id;
-  const s = state.stats;
-  let headline = '';
-  const items = [];
-
-  // SPRING
-  if (state.rankTitle === '研修生' && (tier === 'gold' || tier === 'rainbow' || (s.vocal + s.dance) >= 75)) {
-    state.rankTitle = '正規メンバー（デビュー決定！）';
-    items.push({ season: '🌸 春', color: '#fbbf24', text: '春の公開実力診断＆昇格発表でついに正規デビューを勝ち取る！' });
-    state.highlights.push(`${state.age}歳：研修生から正規メンバーへ昇格デビュー`);
-  } else if (ag === 'sakamichi' && (tier === 'gold' || tier === 'rainbow' || s.fansa >= 55)) {
-    state.rankTitle = tier === 'rainbow' ? '表題曲センター' : '選抜フロントメンバー';
-    items.push({ season: '🌸 春', color: '#f472b6', text: `シングル選抜発表で「${state.rankTitle}」に抜擢！ミーグリも全枠完売。` });
-  } else {
-    const springPool = {
-      hello: '新年度のボイトレ＆16ビート強化合宿。先輩ツアーの帯同で基礎を叩き込む。',
-      sakamichi: '春の新体制発表と雑誌グラビア撮影。カメラ前での表情管理を磨く。',
-      heroines: '春の大型サーキットフェス出演。新衣装のアー写がSNSで好評！',
-      underground: '春の対バンラッシュ開幕！週末1日3ステージ回しで固定ファンを着実に増やす。'
-    };
-    items.push({ season: '🌸 春', color: '#38bdf8', text: springPool[ag] });
-  }
-
-  // SUMMER
-  if ((ag === 'heroines' || state.focus === 'buzz') && (tier === 'gold' || tier === 'rainbow') && state.rushTurns === 0) {
-    state.rushTurns = 2;
-    items.push({ season: '🌻 夏', color: '#fbbf24', text: '夏フェスで披露した新曲サビの切り抜きがTikTokで300万再生突破！【バズRUSH突入】' });
-    state.highlights.push(`${state.age}歳：TikTok大バズりでバズRUSH突入`);
-  } else {
-    const summerPool = {
-      hello: '灼熱の夏ハロ＆ロックフェス参戦！生歌パフォーマンスが音楽ファンに絶賛される。',
-      sakamichi: '全国真夏のツアー完走！地方公演のMCとレスで新規ファンを大量獲得。',
-      heroines: 'TIF・@JAMのメインステージ争奪戦で熱狂のライブ！特典会列が会場外まで伸びる。',
-      underground: '真夏の野外対バン＆ビラ配り！汗だくの全力ステージと神対応チェキでTO（トップオタ）誕生。'
-    };
-    items.push({ season: '🌻 夏', color: '#34d399', text: summerPool[ag] });
-  }
-
-  // AUTUMN (Song Gacha!)
-  if (tier === 'rainbow' || isFreeze) {
-    const songTitle = `『${['恋する流星群', '限界突破シンデレラ', '深夜2時のスポットライト', '絶対領域アンセム'][Math.floor(Math.random()*4)]}』`;
-    state.hitSongs.push(songTitle);
-    items.push({ season: '🍁 秋', color: '#ff4d94', text: `【楽曲ガチャ神引き】センター曲${songTitle}が社会現象級の大ヒット！毎年知名度ボーナス獲得。` });
-    state.highlights.push(`${state.age}歳：代表曲${songTitle}が社会現象級ヒット`);
-  } else if (tier === 'gold' || tier === 'red') {
-    items.push({ season: '🍁 秋', color: '#fb7185', text: '秋の勝負シングルで歌割・見せ場が大幅増加！生誕祭も過去最高動員を達成。' });
-  } else {
-    items.push({ season: '🍁 秋', color: '#9aa0b8', text: '学園祭ライブと定期公演を重ね、地道にパフォーマンスとトークの精度を高める。' });
-  }
-
-  // WINTER
-  if (s.stamina <= 25 && !state.trait.bonus.safe) {
-    items.push({ season: '❄️ 冬', color: '#fb7185', text: '年末の過密スケジュールで喉を痛め一時ペースダウン。ケアの重要性を痛感する。' });
-  } else if (tier === 'rainbow' || tier === 'gold') {
-    items.push({ season: '❄️ 冬', color: '#fbbf24', text: '年末の大型音楽特番＆カウントダウンライブに出演！トレンド入りを果たす。' });
-  } else {
-    items.push({ season: '❄️ 冬', color: '#818cf8', text: 'クリスマス＆年越しライブを完走。来年のさらなる飛躍をファンと誓い合う。' });
-  }
-
-  // Headline
-  if (isFreeze) {
-    headline = '⚡ フリーズ発生！運命を変える伝説の神曲＆大抜擢！';
-  } else if (tier === 'rainbow') {
-    headline = '🌈 虹演出！界隈を揺るがす特大ブレイクイヤー！';
-  } else if (tier === 'gold') {
-    headline = '✨ 金演出！昇格・バズ・大舞台が重なる飛躍の1年！';
-  } else if (tier === 'red') {
-    headline = '🔥 赤演出！チャンスを掴み取り着実にステップアップ！';
-  } else {
-    headline = '🎵 現場とレッスンを積み重ねた堅実な1年';
-  }
-
-  return { headline, items };
-}
-
-// Graduation & Result
-document.getElementById('graduateBtn').onclick = () => {
-  finishCareer(`${state.age}歳・満員の卒業コンサートで円満卒業`);
+document.getElementById('gradBtn').onclick = () => {
+  showResult(`${G.age}歳・自分のタイミングで卒業・引退`);
 };
 
-function finishCareer(endReason) {
-  document.getElementById('gameScreen').classList.add('hidden');
-  document.getElementById('resultScreen').classList.remove('hidden');
+function showResult(reason) {
+  document.getElementById('gameView').classList.add('hidden');
+  document.getElementById('resultView').classList.remove('hidden');
 
-  const total = getTotalScore();
-  const venue = getCurrentVenue().name;
+  let totalIdx = 0;
+  SKILLS.forEach(s => totalIdx += getRankIdx(G.exp[s.key]));
+  totalIdx += G.songs.length * 4 + Math.floor(G.fameExp / 150);
 
-  // Determine Rank & Frame
-  let rankLabel = 'BLUE CARD｜実力派アイドル';
-  let frameClass = 'rank-blue';
-  let title = 'ステージを愛したアイドル';
-
-  if (total >= 620) {
-    rankLabel = 'BLACK RAINBOW｜時代を作った伝説';
-    frameClass = 'rank-black';
-    title = state.transferCount > 0 ? '【下克上転生】界隈を超えた国民的レジェンド' : '【令和の象徴】ドームを揺らした絶対的エース';
-  } else if (total >= 480) {
-    rankLabel = 'RAINBOW CARD｜武道館・アリーナ級スター';
-    frameClass = 'rank-rainbow';
-    title = state.agency.id === 'underground' ? '【現場の星】地下から武道館へ駆け上がった奇跡' : '【王道の頂】誰もが認めるトップアイドル';
-  } else if (total >= 340) {
-    rankLabel = 'GOLD CARD｜Zepp・ホール完売の人気者';
-    frameClass = 'rank-gold';
-    title = state.hitSongs.length > 0 ? '【バズ＆神曲保有】時代を彩ったヒットメーカー' : '【実力と愛嬌】熱狂的ファンに愛されたエース';
+  let frameLabel = 'BLUE CARD';
+  let borderCol = 'var(--blue)';
+  let title = '現場を駆け抜けたアイドル';
+  if (totalIdx >= 36) {
+    frameLabel = 'BLACK RAINBOW';
+    borderCol = '#ff4b91';
+    title = '【伝説級】時代を塗り替えた国民的スター';
+  } else if (totalIdx >= 26) {
+    frameLabel = 'RAINBOW CARD';
+    borderCol = 'var(--gold)';
+    title = '【大舞台の主役】輝きを放ったトップアイドル';
+  } else if (totalIdx >= 17) {
+    frameLabel = 'GOLD CARD';
+    borderCol = 'var(--gold)';
+    title = '【実力＆人気】ファンに愛された注目株';
   }
 
-  const popRank = Math.max(1, Math.round(50000 * Math.exp(-total / 95)));
+  const pop = Math.max(1, Math.round(40000 * Math.exp(-totalIdx / 12)));
+  document.getElementById('resultCard').style.borderColor = borderCol;
+  document.getElementById('rFrameBadge').textContent = frameLabel;
+  document.getElementById('rPop').textContent = `同世代志望 40,000人中 ${pop.toLocaleString()}位`;
+  document.getElementById('rTitle').textContent = title;
+  document.getElementById('rName').textContent = G.name;
+  document.getElementById('rMeta').textContent = `${G.agency ? G.agency.name : '無所属'}（${G.pos}）｜${G.years}年間｜${reason}`;
 
-  const frame = document.getElementById('resultFrame');
-  frame.className = `result-frame ${frameClass}`;
-  document.getElementById('resRankBadge').textContent = rankLabel;
-  document.getElementById('resPopulationRank').textContent = `同世代志望者 50,000人中 ${popRank.toLocaleString()}位`;
-  document.getElementById('resTitle').textContent = title;
-  document.getElementById('resName').textContent = state.name;
-  document.getElementById('resSummary').textContent = `${state.agency.name}（${state.rankTitle}）｜${endReason}`;
-  document.getElementById('resTotal').textContent = total;
-  document.getElementById('resVenue').textContent = venue.split('（')[0];
-  document.getElementById('resYears').textContent = `${state.careerYears}年（${state.startAge}→${state.age}歳）`;
-
-  const resStats = document.getElementById('resStatsContainer');
-  resStats.innerHTML = '';
-  STAT_DEFS.forEach(def => {
-    const val = Math.round(state.stats[def.key]);
-    const row = document.createElement('div');
-    row.className = 'stat-row';
-    row.innerHTML = `
-      <span style="font-weight:700;">${def.label}</span>
-      <div class="stat-bar-wrap"><div class="stat-bar" style="width:${val}%;background:${def.color};"></div></div>
-      <span style="text-align:right;font-weight:800;">${val}</span>
-    `;
-    resStats.appendChild(row);
+  const rRanks = document.getElementById('rRanks');
+  rRanks.innerHTML = '';
+  SKILLS.forEach(sk => {
+    const ch = getRankChar(G.exp[sk.key]);
+    const div = document.createElement('div');
+    div.className = 'rank-item';
+    div.innerHTML = `<span class="rank-name">${sk.name}</span><span class="rank-badge rk-${ch}">${ch}</span>`;
+    rRanks.appendChild(div);
   });
 
-  const hlBox = document.getElementById('resHighlights');
-  hlBox.innerHTML = '';
-  const list = state.highlights.length > 0 ? state.highlights : ['大きなスキャンダルもなく、最後までファンに笑顔を届け続けた。'];
-  list.forEach(h => {
-    const d = document.createElement('div');
-    d.textContent = `・${h}`;
-    hlBox.appendChild(d);
-  });
+  const rLogs = document.getElementById('rLogs');
+  rLogs.innerHTML = (G.logs.length ? G.logs.slice(0, 8) : ['コツコツと自分のペースで歩んだアイドル人生。'])
+    .map(x => `<div>・${x}</div>`).join('');
 }
 
-// Demo Helpers
-function forceNextTier(t) { state.forcedTier = t; alert(`次のスピンは「${t.toUpperCase()}」演出が確定します`); }
-function forceNextRush() { state.forcedRush = true; alert('次のスピンでバズRUSHに突入します'); }
-function forceNextFreeze() { state.forcedFreeze = true; alert('次のスピンでフリーズ演出が発生します'); }
-function boostStatsForTest() {
-  STAT_DEFS.forEach(d => state.stats[d.key] = Math.min(100, state.stats[d.key] + 25));
-  updateUI();
+// Demo helpers
+function setForce(mode) {
+  G.forced = mode;
+  alert(`次のスピンは「${mode}」演出をセットしました`);
+}
+function boostExpAll() {
+  SKILLS.forEach(s => G.exp[s.key] = Math.min(799, G.exp[s.key] + 150));
+  renderGame();
 }
 </script>
 </body>
